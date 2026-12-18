@@ -1,20 +1,23 @@
-# VelocityOne Flightstick — Unified V2.1 Firmware Release
+# VelocityOne Flightstick — Unified V2.1 Firmware Patcher
 
-Self-contained release package containing the **Unified V2.1** firmware, the **Stock 1.1.6** restore image, the official **Turtle Beach Recovery Tool**, and a zero-dependency Python verification script.
+Open-source, **DMCA-safe** firmware patcher and verification suite for the **Turtle Beach VelocityOne Flightstick** (`VID 0x10F5 / PID 0x7055`, PC mode).
 
 > [!WARNING]
-> **DISCLAIMER — USE AT YOUR OWN RISK:** This is unofficial, community-modified firmware and is **not affiliated with or endorsed by Turtle Beach**. Flashing custom firmware, applying firmware patches, or performing rollbacks/recoveries carries inherent risk — including the possibility of **failed flashes, unexpected behavior, voided warranty, or a permanently bricked / inoperable device**. The author(s) and contributor(s) provide these files **"AS IS"** without warranty of any kind and are **not responsible or liable** for any bricked devices, failed firmware patches, failed rollbacks, hardware damage, or data loss resulting from their use. Proceed only if you understand and accept these risks.
+> **DISCLAIMER — USE AT YOUR OWN RISK:** This is an unofficial, community-developed firmware patcher and is **not affiliated with or endorsed by Turtle Beach**. Flashing custom firmware, applying firmware patches, or performing rollbacks/recoveries carries inherent risk — including the possibility of **failed flashes, unexpected behavior, voided warranty, or a permanently bricked / inoperable device**. The author(s) and contributor(s) provide these scripts **"AS IS"** without warranty of any kind and are **not responsible or liable** for any bricked devices, failed firmware patches, failed rollbacks, hardware damage, or data loss resulting from their use. Proceed only if you understand and accept these risks.
+
+> [!NOTE]
+> **No proprietary binaries are included in this repository.** This repo contains only original Python patcher/test scripts (`patch_v21.py`, `unified_v2_patch.py`, `test_v21_functions.py`). You must obtain the official Turtle Beach firmware files and Recovery Tool directly from Turtle Beach.
 
 ---
 
-## Package Contents
+## Repository Contents
 
-| File | Size | MD5 | Description |
-| :--- | :---: | :--- | :--- |
-| **`recovery_116_unified_v21.bin`** | 544,728 B | `01A11A79F23300B10DA1C9C4793732C6` | **Unified V2.1** modded firmware (latest) |
-| **`recovery_116_stock.bin`** | 544,728 B | `B5656CBE10D55845EEBFB786E69FC706` | 100% unmodified **Stock 1.1.6** restore image |
-| **`Cant help for now`** | — | — | Official Turtle Beach USB Recovery Tool |
-| **`test_v21_functions.py`** + **`hidapi.dll`** | — | — | Minimal Python verification script (no `pip install` needed) |
+| File | Description |
+| :--- | :--- |
+| **`patch_v21.py`** | Standalone Python 3 patcher & recovery packer (zero `pip` dependencies). Builds `recovery_116_unified_v21.bin` and `recovery_116_stock.bin` locally from your official Turtle Beach files. |
+| **`unified_v2_patch.py`** | ARM Thumb-2 (`CM32M101A`) and RISC-V RV32IMC (`CH58x`) code-cave assembler used by `patch_v21.py`. |
+| **`test_v21_functions.py`** | Minimal Python verification script (tests Readback, Motors, Bulk LEDs, and OLED HUD). |
+| **`.gitignore`** | Prevents accidental commits of `*.bin`, `*.exe`, or `*.dll` binaries. |
 
 ---
 
@@ -37,15 +40,42 @@ Self-contained release package containing the **Unified V2.1** firmware, the **S
 
 ---
 
-## 1. How to Flash Unified V2.1
+## 1. Prerequisites (Download Official Files Yourself)
+
+1. **Python 3.8+** (standard library only — no `pip install` needed).
+2. **Official Turtle Beach Recovery Tool & Stock 1.0.7 file** (from Turtle Beach Support):
+   - `VelocityOne_FlightStick_20221109 Recovery Tool.exe`
+   - `update_VelocityOne_FlightStick_V1.0.7.bin` (`356,168` B, MD5 `19C950F376B20F1ECC04C0EC13949758`)
+3. **Official Stock 1.1.6 firmware file**:
+   - `VelocityOneFlightStick_Firmware.bin` (`511,652` B, MD5 `7A90AE133375158D8CE3BF58C877D3C1`)
+4. *(Optional, for `test_v21_functions.py` only)* **`hidapi.dll` (Windows x64)**:
+   - Download the official release from [libusb/hidapi Releases](https://github.com/libusb/hidapi/releases) (BSD-3-Clause) and place `hidapi.dll` next to `test_v21_functions.py`.
+
+---
+
+## 2. Build Unified V2.1 Locally
+
+Place both official Turtle Beach `.bin` files in this folder (or pass their paths) and run:
+
+```powershell
+python patch_v21.py --fw116 VelocityOneFlightStick_Firmware.bin --fw107 update_VelocityOne_FlightStick_V1.0.7.bin
+```
+
+`patch_v21.py` verifies both stock MD5 checksums and generates two verified recovery images:
+- **`recovery_116_unified_v21.bin`** (`544,728` B, MD5 `01A11A79F23300B10DA1C9C4793732C6`)
+- **`recovery_116_stock.bin`** (`544,728` B, MD5 `B5656CBE10D55845EEBFB786E69FC706`)
+
+---
+
+## 3. Flash Unified V2.1
 
 1. Set the Flightstick's OLED menu to **Input Mode → PC**, plug it directly into a PC USB port, and close any app that accesses the stick (Steam, Turtle Beach Control Center, flight sims, or companion apps).
-2. Run **`VelocityOne_FlightStick_20221109 Recovery Tool.exe`**.
+2. Run the official **`VelocityOne_FlightStick_20221109 Recovery Tool.exe`**.
 3. Click **Switch to update mode** (the stick reboots into its untouched 16 KB USB recovery bootloader).
 4. Click **Select File / Browse** and choose **`recovery_116_unified_v21.bin`**.
 5. Click **Start / Flash** and wait ~60–90 seconds until both firmware streams reach 100% and the stick reboots.
 6. Confirm the OLED home screen displays **`FLIGHTSTICK 1.1.6 V2`**.
-7. *(Optional)* Verify all V2.1 features from a terminal in this folder:
+7. *(Optional, with `hidapi.dll` present)* Verify all V2.1 features:
    ```powershell
    python test_v21_functions.py
    ```
@@ -53,19 +83,17 @@ Self-contained release package containing the **Unified V2.1** firmware, the **S
 
 ---
 
-## 2. How to Restore Stock 1.1.6
-
-You can return to 100% factory Stock 1.1.6 at any time:
+## 4. Restore Stock 1.1.6
 
 1. Close any app using the stick.
 2. Run **`VelocityOne_FlightStick_20221109 Recovery Tool.exe`**.
 3. Click **Switch to update mode**.
-4. Select **`recovery_116_stock.bin`** and click **Start / Flash**.
+4. Select **`recovery_116_stock.bin`** (generated by `patch_v21.py`) and click **Start / Flash**.
 5. Wait for both streams to finish and the stick to reboot back to factory Stock 1.1.6.
 
 ---
 
-## 3. Emergency Recovery (Frozen / Unresponsive Stick — Official Turtle Beach App)
+## 5. Emergency Recovery (Frozen / Unresponsive Stick — Official Turtle Beach App)
 
 If the Flightstick freezes on boot, shows a blank OLED, or becomes unresponsive and cannot enter update mode normally, use the **3-button hardware recovery** with the official **Turtle Beach VelocityOne Flightstick** app (Microsoft Store):
 

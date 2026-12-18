@@ -1,0 +1,7 @@
+# Never commit proprietary vendor binaries or precompiled DLLs
+*.bin
+*.exe
+*.dll
+*.zip
+__pycache__/
+*.pyc

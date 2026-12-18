@@ -46,7 +46,10 @@ class MinimalStickHid:
     def __init__(self):
         dll = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hidapi.dll")
         if not os.path.isfile(dll):
-            raise FileNotFoundError(f"hidapi.dll not found next to script: {dll}")
+            raise FileNotFoundError(
+                f"hidapi.dll not found next to script: {dll}\n"
+                "Download the official Windows x64 hidapi.dll from https://github.com/libusb/hidapi/releases"
+            )
         self.lib = ctypes.CDLL(dll)
         self.lib.hid_init.restype = ctypes.c_int
         self.lib.hid_enumerate.argtypes = [ctypes.c_ushort, ctypes.c_ushort]
